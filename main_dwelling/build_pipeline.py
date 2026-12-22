@@ -31,10 +31,12 @@ def run_main_dwelling_build_pipeline(
     TOTAL_HEIGHT, EXTERIOR_WALL_THICKNESS, INTERIOR_WALL_THICKNESS, NORTH_RECESS, ROOF_PITCH, ROOF_OVERHANG,
     show_roof,    roof_style,    potius_mat,
     option=1,
+    ground_floor_north_recess_dining_only=False,
+    ground_floor_north_guest_bedroom_width=3.20,
 ):
     """Run the post-shell build sequence for interior, detailing, and optional roof."""
     # Interior partitions
-    _create_interior_partitions_ground_floor( ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, INTERIOR_WALL_THICKNESS, NORTH_RECESS, option=option, )
+    _create_interior_partitions_ground_floor( ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, INTERIOR_WALL_THICKNESS, NORTH_RECESS, option=option, ground_floor_north_recess_dining_only=ground_floor_north_recess_dining_only,)
     _create_interior_partitions_first_floor ( ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, FIRST_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, INTERIOR_WALL_THICKNESS, NORTH_RECESS, option=option, )
     
     if option == 1:
@@ -71,7 +73,20 @@ def run_main_dwelling_build_pipeline(
     _create_utility_bench_with_washer(ox, oy, oz, WIDTH)
 
     # Exterior openings
-    _add_exterior_windows_and_doors( ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, NORTH_RECESS, option=option)
+    _add_exterior_windows_and_doors(
+        ox,
+        oy,
+        oz,
+        WIDTH,
+        ENCLOSED_WIDTH,
+        LENGTH,
+        GROUND_FLOOR_HEIGHT,
+        EXTERIOR_WALL_THICKNESS,
+        NORTH_RECESS,
+        option=option,
+        ground_floor_north_recess_dining_only=ground_floor_north_recess_dining_only,
+        ground_floor_north_guest_bedroom_width=ground_floor_north_guest_bedroom_width,
+    )
 
     # Balcony railing
     if option != 5:

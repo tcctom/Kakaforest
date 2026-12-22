@@ -194,7 +194,20 @@ def _add_gable_roof_framing(ox, oy, oz, WIDTH, LENGTH, TOTAL_HEIGHT, ROOF_PITCH,
     south_fascia.data.materials.append(fascia_mat)
 
 
-def _add_exterior_windows_and_doors(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, NORTH_RECESS, option=1):
+def _add_exterior_windows_and_doors(
+    ox,
+    oy,
+    oz,
+    WIDTH,
+    ENCLOSED_WIDTH,
+    LENGTH,
+    GROUND_FLOOR_HEIGHT,
+    EXTERIOR_WALL_THICKNESS,
+    NORTH_RECESS,
+    option=1,
+    ground_floor_north_recess_dining_only=False,
+    ground_floor_north_guest_bedroom_width=3.20,
+):
     """Add all windows and doors to exterior walls."""
     first_floor_z = oz + GROUND_FLOOR_HEIGHT
     window_z_first = first_floor_z + 1.2
@@ -204,27 +217,50 @@ def _add_exterior_windows_and_doors(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, G
     if option == 5:
         north_wall_first_y = oy + WIDTH / 2 - EXTERIOR_WALL_THICKNESS / 2 + 0.01
     ground_north_wall_outer_face = north_wall_ground_y + EXTERIOR_WALL_THICKNESS / 2
+    ground_north_wall_outer_face_flush = oy + WIDTH / 2 + 0.01
     first_north_wall_outer_face = north_wall_first_y + EXTERIOR_WALL_THICKNESS / 2
     south_wall_y = oy - WIDTH / 2
 
+    guest_segment_start_x = ox + LENGTH / 2 - max(
+        EXTERIOR_WALL_THICKNESS,
+        min(ground_floor_north_guest_bedroom_width, LENGTH - EXTERIOR_WALL_THICKNESS),
+    )
+
+    def add_ground_north_window(center_x, center_z, width, height):
+        target_wall = "MD_GF_NorthWall"
+        target_y = ground_north_wall_outer_face
+        if ground_floor_north_recess_dining_only and center_x >= guest_segment_start_x:
+            target_wall = "MD_GF_NorthWall_GuestBedroom"
+            target_y = ground_north_wall_outer_face_flush
+
+        add_window(
+            target_wall,
+            (center_x, target_y, center_z),
+            width=width,
+            height=height,
+            depth=EXTERIOR_WALL_THICKNESS,
+            axis='Y',
+            inward_offset='-Y',
+        )
+
     if option == 1 or option == 2:
-        add_window("MD_GF_NorthWall", (ox - 2.9, ground_north_wall_outer_face, oz+1.0), width=1.5, height=2.0, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
-        add_window("MD_GF_NorthWall", (ox + 2.9, ground_north_wall_outer_face, oz+1.0), width=1.5, height=2.0, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
-        add_window("MD_GF_NorthWall", (ox - 1.1, ground_north_wall_outer_face, oz+1.5), width=1.2, height=1.0, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
+        add_ground_north_window(ox - 2.9, oz + 1.0, width=1.5, height=2.0)
+        add_ground_north_window(ox + 2.9, oz + 1.0, width=1.5, height=2.0)
+        add_ground_north_window(ox - 1.1, oz + 1.5, width=1.2, height=1.0)
         add_window("MD_FF_NorthWall", (ox - LENGTH / 4 + 0.2, first_north_wall_outer_face, window_z_first+0.05), width=2.7, height=2.1, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
         add_window("MD_FF_NorthWall", (ox + LENGTH / 4 + 0.4, first_north_wall_outer_face, window_z_first+0.55), width=1.8, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
     if option == 3 or option == 4:
         #add_window("MD_GF_NorthWall", (ox - 3.05, ground_north_wall_outer_face, oz+1.55), width=1.5, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
         #add_window("MD_GF_NorthWall", (ox - 0.5, ground_north_wall_outer_face, oz+1.1), width=1.5, height=2.1, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
-        add_window("MD_GF_NorthWall", (ox - 1.9, ground_north_wall_outer_face, oz+1.1), width=2.7, height=2.1, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
-        add_window("MD_GF_NorthWall", (ox + 2.95, ground_north_wall_outer_face, oz+1.55), width=1.5, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
+        add_ground_north_window(ox - 1.9, oz + 1.1, width=2.7, height=2.1)
+        add_ground_north_window(ox + 2.95, oz + 1.55, width=1.5, height=1.2)
         #add_window("MD_FF_NorthWall", (ox -3.05, first_north_wall_outer_face, window_z_first+0.55), width=1.5, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
         #add_window("MD_FF_NorthWall", (ox - 0.5, first_north_wall_outer_face, window_z_first+0.1), width=1.5, height=2.1, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
         add_window("MD_FF_NorthWall", (ox - 1.9, first_north_wall_outer_face, window_z_first+0.1), width=2.7, height=2.1, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
         add_window("MD_FF_NorthWall", (ox + 2.95, first_north_wall_outer_face, window_z_first+0.55), width=1.5, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
     if option == 5:
-        add_window("MD_GF_NorthWall", (ox - 1.9, ground_north_wall_outer_face, oz+1.1), width=2.7, height=2.1, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
-        add_window("MD_GF_NorthWall", (ox + 2.95, ground_north_wall_outer_face, oz+1.55), width=1.5, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
+        add_ground_north_window(ox - 1.9, oz + 1.1, width=2.7, height=2.1)
+        add_ground_north_window(ox + 2.95, oz + 1.55, width=1.5, height=1.2)
         add_window("MD_FF_NorthWall", (ox - 1.9, first_north_wall_outer_face, window_z_first+0.5), width=2.7, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
         add_window("MD_FF_NorthWall", (ox + 2.95, first_north_wall_outer_face, window_z_first+0.5), width=1.5, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='Y', inward_offset='-Y')
         add_window("MD_FF_EastWall", (ox + LENGTH / 2, oy + 2.6, window_z_first + 0.5), width=0.6, height=1.2, depth=EXTERIOR_WALL_THICKNESS, axis='X', inward_offset='-X')
@@ -343,9 +379,9 @@ def _add_gable_windows(ox, oy, oz, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_TH
     #_add_west_upper_window_fin( west_window_center_y, west_window_center_z - 0.7, west_window_width, west_window_height + 1.4, )
 
     # Optional east gable window variant used in option 4/5.
-    if option == 4 or option == 5:
+    #if option == 4 or option == 5:
         #add_window( "MD_FF_EastGableWall", (east_x, oy, first_floor_z + 3.8), width=1.8, height=0.7, depth=EXTERIOR_WALL_THICKNESS, axis='X', inward_offset='-X', )
-        add_window( "MD_FF_EastGableWall", (east_x, oy, first_floor_z + 3.8), width=0.6, height=0.8, depth=EXTERIOR_WALL_THICKNESS, axis='X', inward_offset='-X', )
+        #add_window( "MD_FF_EastGableWall", (east_x, oy, first_floor_z + 3.8), width=0.6, height=0.8, depth=EXTERIOR_WALL_THICKNESS, axis='X', inward_offset='-X', )
 
 
 def _create_gable_roof(ox, oy, oz, WIDTH, LENGTH, TOTAL_HEIGHT, ROOF_PITCH, ROOF_OVERHANG, EXTERIOR_WALL_THICKNESS, roof_style, potius_mat):

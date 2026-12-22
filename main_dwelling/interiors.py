@@ -23,13 +23,11 @@ FLOOR_SLAB_THICKNESS = 0.1
 FIRST_FLOOR_SLAB_THICKNESS = 0.2
 
 
-def _create_interior_partitions_ground_floor(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, INTERIOR_WALL_THICKNESS, NORTH_RECESS, option=1):
+def _create_interior_partitions_ground_floor(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, INTERIOR_WALL_THICKNESS, NORTH_RECESS, option=1, ground_floor_north_recess_dining_only=False):
     """Create ground floor interior partitions."""
 
     GUEST_BEDROOM_WIDTH = 3.20 #east wall to west wall
     GUEST_BEDROOM_DEPTH = 3.35 #north wall to south wall
-    CUPBOARD_INTERIOR_XAXIS = 0.6
-    CUPBOARD_DEPTH = 1.95
     FLOOR_TOP = oz + FLOOR_SLAB_THICKNESS
 
     east_interior_face = ox + LENGTH / 2 - EXTERIOR_WALL_THICKNESS
@@ -43,23 +41,31 @@ def _create_interior_partitions_ground_floor(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, 
     south_partition_center_x = east_interior_face - GUEST_BEDROOM_WIDTH / 2
 
     create_interior_wall( name="MD_GF_GuestBedroomWestWall",
-        location=(west_partition_x, west_partition_center_y, FLOOR_TOP + ground_floor_wall_height / 2),
-        size=(INTERIOR_WALL_THICKNESS, GUEST_BEDROOM_DEPTH, ground_floor_wall_height),
+        location=(west_partition_x, west_partition_center_y-0.3, FLOOR_TOP + ground_floor_wall_height / 2),
+        size=(INTERIOR_WALL_THICKNESS, GUEST_BEDROOM_DEPTH-0.6, ground_floor_wall_height),
     )
-    add_door( "MD_GF_GuestBedroomWestWall", (west_partition_x - INTERIOR_WALL_THICKNESS / 2, oy + 1.6, FLOOR_TOP),
-        width=1.5, height=2.0, depth=INTERIOR_WALL_THICKNESS, axis='X', inward_offset='+X', open_angle_degrees=0, hinge_side='left',
+    add_door( "MD_GF_GuestBedroomWestWall", (west_partition_x - INTERIOR_WALL_THICKNESS / 2, oy + 1.25, FLOOR_TOP),
+        width=0.9, height=2.0, depth=INTERIOR_WALL_THICKNESS, axis='X', inward_offset='+X', open_angle_degrees=0, hinge_side='left',
     )
+
+    # Bathroom partition: runs south-to-north and ties into GuestBedroomSouthWall.
+    bathroom_partition_x = east_interior_face - 1.9 - INTERIOR_WALL_THICKNESS / 2
+    bathroom_partition_length = south_partition_y - south_interior_face
+    bathroom_partition_center_y = south_interior_face + bathroom_partition_length / 2
+
+
+    if ground_floor_north_recess_dining_only:
+        south_partition_y = south_partition_y + 0.4
+        bathroom_partition_length= bathroom_partition_length + 0.4
+        bathroom_partition_center_y = bathroom_partition_center_y + 0.2
+
 
     create_interior_wall( name="MD_GF_GuestBedroomSouthWall",
         location=(south_partition_center_x, south_partition_y, FLOOR_TOP + ground_floor_wall_height / 2),
         size=(GUEST_BEDROOM_WIDTH, INTERIOR_WALL_THICKNESS, ground_floor_wall_height),
     )
-
-    # Bathroom partition: runs south-to-north and ties into GuestBedroomSouthWall.
-    bathroom_partition_x = east_interior_face - 2.0 - INTERIOR_WALL_THICKNESS / 2
-    bathroom_partition_length = south_partition_y - south_interior_face
-    bathroom_partition_center_y = south_interior_face + bathroom_partition_length / 2
-
+    add_door( "MD_GF_GuestBedroomSouthWall", (east_interior_face - 2.6, south_partition_y - INTERIOR_WALL_THICKNESS / 2, FLOOR_TOP),
+        width=0.8, height=2.0, depth=INTERIOR_WALL_THICKNESS, axis='Y', inward_offset='+Y', open_angle_degrees=90, hinge_side='left',)
     create_interior_wall( name="MD_GF_BathroomPartitionWall",
         location=(bathroom_partition_x, bathroom_partition_center_y, FLOOR_TOP + ground_floor_wall_height / 2),
         size=(INTERIOR_WALL_THICKNESS, bathroom_partition_length, ground_floor_wall_height),
@@ -69,30 +75,36 @@ def _create_interior_partitions_ground_floor(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, 
     add_door("MD_GF_BathroomPartitionWall", (bathroom_partition_x - INTERIOR_WALL_THICKNESS / 2, bathroom_door_center_y, FLOOR_TOP ),
         width=0.8, height=2.0, depth=INTERIOR_WALL_THICKNESS, axis='X', inward_offset='+X', open_angle_degrees=-90, hinge_side='right',)
 
-    add_door( "MD_GF_GuestBedroomSouthWall", (east_interior_face - 2.6, south_partition_y - INTERIOR_WALL_THICKNESS / 2, FLOOR_TOP),
-        width=0.8, height=2.0, depth=INTERIOR_WALL_THICKNESS, axis='Y', inward_offset='+Y', open_angle_degrees=90, hinge_side='left',)
 
 
-    cupboard_west_wall_x = west_partition_x - INTERIOR_WALL_THICKNESS / 2 - CUPBOARD_INTERIOR_XAXIS - INTERIOR_WALL_THICKNESS / 2
-    cupboard_west_wall_center_y = north_interior_face - CUPBOARD_DEPTH / 2
+    cupboard_west_wall_x = west_partition_x - INTERIOR_WALL_THICKNESS / 2 - 0.6 - INTERIOR_WALL_THICKNESS / 2
+    cupboard_west_wall_center_y = north_interior_face - 1.25
 
-    cupboard_south_wall_y = north_interior_face - CUPBOARD_DEPTH + INTERIOR_WALL_THICKNESS / 2
-    cupboard_south_wall_center_x = west_partition_x - INTERIOR_WALL_THICKNESS / 2 - CUPBOARD_INTERIOR_XAXIS / 2
+    cupboard_south_wall_y = north_interior_face - 1.9 + INTERIOR_WALL_THICKNESS / 2
+    cupboard_south_wall_center_x = west_partition_x - INTERIOR_WALL_THICKNESS / 2 - 0.6 / 2
 
     create_interior_wall( name="MD_GF_GuestBedroomCupboardSouthWall",
         location=(cupboard_south_wall_center_x, cupboard_south_wall_y, FLOOR_TOP + ground_floor_wall_height / 2),
-        size=(CUPBOARD_INTERIOR_XAXIS, INTERIOR_WALL_THICKNESS, ground_floor_wall_height),
+        size=(0.6, INTERIOR_WALL_THICKNESS, ground_floor_wall_height),
+    )
+    create_interior_wall( name="MD_GF_GuestBedroomCupboardNorthWall",
+        location=(cupboard_south_wall_center_x, cupboard_south_wall_y + 1.2, FLOOR_TOP + ground_floor_wall_height / 2),
+        size=(0.6, INTERIOR_WALL_THICKNESS, ground_floor_wall_height),
     )
 
     if option == 1:
         create_interior_wall( name="MD_GF_GuestBedroomSouthWall_WestExtension",
             location=(cupboard_south_wall_center_x, south_partition_y, FLOOR_TOP + ground_floor_wall_height / 2),
-            size=(CUPBOARD_INTERIOR_XAXIS, INTERIOR_WALL_THICKNESS, ground_floor_wall_height),
+            size=(0.6, INTERIOR_WALL_THICKNESS, ground_floor_wall_height),
         )
 
     create_interior_wall( name="MD_GF_NorthOfLogBurner_NS",
         location=(cupboard_west_wall_x, cupboard_west_wall_center_y, FLOOR_TOP + ground_floor_wall_height / 2),
-        size=(INTERIOR_WALL_THICKNESS, CUPBOARD_DEPTH, ground_floor_wall_height),
+        size=(INTERIOR_WALL_THICKNESS, 1.3, ground_floor_wall_height),
+    )
+    create_interior_wall( name="MD_GF_LogStorage_NS",
+        location=(cupboard_west_wall_x+0.4, cupboard_west_wall_center_y+0.95, FLOOR_TOP + ground_floor_wall_height / 2),
+        size=(INTERIOR_WALL_THICKNESS, 0.6, ground_floor_wall_height),
     )
 
     #create_interior_wall( name="MD_GF_SouthOfLogBurner_NS",
@@ -146,8 +158,8 @@ def _create_interior_partitions_ground_floor(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, 
 
 
 
-    cupboard_south_edge_y = north_interior_face - CUPBOARD_DEPTH
-    log_burner_x = west_partition_x - INTERIOR_WALL_THICKNESS / 2 - CUPBOARD_INTERIOR_XAXIS / 2 - 0.20
+    cupboard_south_edge_y = north_interior_face - 1.9
+    log_burner_x = west_partition_x - INTERIOR_WALL_THICKNESS / 2 - 0.6 / 2 - 0.20
     log_burner_y = oy-0.2
 
     FLOOR_TOP = oz + 0.1
@@ -226,8 +238,14 @@ def _create_interior_partitions_ground_floor(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, 
     flue.data.materials.append(flue_mat)
 
     #create_floor_covering("Floor_A", (0,0,0.501), (2,2), "textures\\granite_tile_03\\granite_tile_03_diff_1k.jpg")
+    bathroom_flooring_length = 2.7
+    bathroom_flooring_y = -3.2
+    if ground_floor_north_recess_dining_only:
+        bathroom_flooring_length = bathroom_flooring_length + 0.4
+        bathroom_flooring_y = bathroom_flooring_y + 0.2
+
     create_floor_covering(name="Bathroom_Floor"
-                          , location=(3.6,-3.2,FLOOR_TOP+0.001), size=(2.05,2.7)
+                          , location=(3.65,bathroom_flooring_y,FLOOR_TOP+0.001), size=(1.95,bathroom_flooring_length)
                           , texture_path="C:\\Users\\Tom (local)\\GH\\Kakaforest\\textures\\granite_tile_03\\granite_tile_03_diff_1k.jpg"
                           ,texture_image_width=0.5
                           )

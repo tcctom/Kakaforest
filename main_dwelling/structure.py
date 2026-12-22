@@ -15,6 +15,8 @@ def _add_ground_floor_north_recess_interior_cladding(
     GROUND_FLOOR_HEIGHT,
     EXTERIOR_WALL_THICKNESS,
     exterior_mat,
+    include_east=True,
+    include_west=True,
 ):
     """Add exterior-style interior cladding on the north-most 1m of GF east/west walls."""
     strip_depth = min(1.0, WIDTH)
@@ -25,22 +27,39 @@ def _add_ground_floor_north_recess_interior_cladding(
     east_interior_face_x = ox + LENGTH / 2 - EXTERIOR_WALL_THICKNESS
     west_interior_face_x = ox - LENGTH / 2 + EXTERIOR_WALL_THICKNESS
 
-    bpy.ops.mesh.primitive_cube_add(location=(east_interior_face_x - strip_thickness / 2, strip_center_y, strip_center_z))
-    east_strip = bpy.context.active_object
-    east_strip.name = "MD_GF_EastWall_InteriorNorthCladding"
-    east_strip.scale = (strip_thickness / 2, strip_depth / 2, GROUND_FLOOR_HEIGHT / 2)
-    bpy.ops.object.transform_apply(scale=True)
-    east_strip.data.materials.append(exterior_mat)
+    if include_east:
+        bpy.ops.mesh.primitive_cube_add(location=(east_interior_face_x - strip_thickness / 2, strip_center_y, strip_center_z))
+        east_strip = bpy.context.active_object
+        east_strip.name = "MD_GF_EastWall_InteriorNorthCladding"
+        east_strip.scale = (strip_thickness / 2, strip_depth / 2, GROUND_FLOOR_HEIGHT / 2)
+        bpy.ops.object.transform_apply(scale=True)
+        east_strip.data.materials.append(exterior_mat)
 
-    bpy.ops.mesh.primitive_cube_add(location=(west_interior_face_x + strip_thickness / 2, strip_center_y, strip_center_z))
-    west_strip = bpy.context.active_object
-    west_strip.name = "MD_GF_WestWall_InteriorNorthCladding"
-    west_strip.scale = (strip_thickness / 2, strip_depth / 2, GROUND_FLOOR_HEIGHT / 2)
-    bpy.ops.object.transform_apply(scale=True)
-    west_strip.data.materials.append(exterior_mat)
+    if include_west:
+        bpy.ops.mesh.primitive_cube_add(location=(west_interior_face_x + strip_thickness / 2, strip_center_y, strip_center_z))
+        west_strip = bpy.context.active_object
+        west_strip.name = "MD_GF_WestWall_InteriorNorthCladding"
+        west_strip.scale = (strip_thickness / 2, strip_depth / 2, GROUND_FLOOR_HEIGHT / 2)
+        bpy.ops.object.transform_apply(scale=True)
+        west_strip.data.materials.append(exterior_mat)
 
 
-def _create_exterior_walls(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, FIRST_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, NORTH_RECESS, potius_mat, option=1):
+def _create_exterior_walls(
+    ox,
+    oy,
+    oz,
+    WIDTH,
+    ENCLOSED_WIDTH,
+    LENGTH,
+    GROUND_FLOOR_HEIGHT,
+    FIRST_FLOOR_HEIGHT,
+    EXTERIOR_WALL_THICKNESS,
+    NORTH_RECESS,
+    potius_mat,
+    option=1,
+    ground_floor_north_recess_dining_only=False,
+    ground_floor_north_guest_bedroom_width=3.20,
+):
     """Create all exterior walls for ground and first floors with recessed north wall."""
     wall_depth_ground = ENCLOSED_WIDTH - 2 * EXTERIOR_WALL_THICKNESS
     first_floor_z = oz + GROUND_FLOOR_HEIGHT
@@ -57,14 +76,58 @@ def _create_exterior_walls(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLO
     if option == 5:
         north_wall_first_height = FIRST_FLOOR_HEIGHT
 
-    bpy.ops.mesh.primitive_cube_add(location=(ox, north_wall_y, oz + GROUND_FLOOR_HEIGHT / 2))
-    north_wall_ground = bpy.context.active_object
-    north_wall_ground.name = "MD_GF_NorthWall"
-    north_wall_ground.scale = (LENGTH / 2, EXTERIOR_WALL_THICKNESS / 2, GROUND_FLOOR_HEIGHT / 2)
-    bpy.ops.object.transform_apply(scale=True)
-    north_wall_ground.data.materials.append(potius_mat)
-    north_wall_ground.data.materials.append(interior_wall_mat)
-    north_wall_ground.data.polygons[3].material_index = 1
+    partial_recess = ground_floor_north_recess_dining_only and NORTH_RECESS > 0
+    north_cladding_include_east = True
+    north_cladding_include_west = True
+
+    if partial_recess:
+        guest_span = 4.05 #max(EXTERIOR_WALL_THICKNESS, min(ground_floor_north_guest_bedroom_width, LENGTH - EXTERIOR_WALL_THICKNESS))
+        dining_span = LENGTH - guest_span
+        split_x = ox + LENGTH / 2 - guest_span
+
+        # Recessed west/dining segment keeps the original MD_GF_NorthWall name.
+        dining_center_x = ox - LENGTH / 2 + dining_span / 2
+        bpy.ops.mesh.primitive_cube_add(location=(dining_center_x, north_wall_y, oz + GROUND_FLOOR_HEIGHT / 2))
+        north_wall_ground = bpy.context.active_object
+        north_wall_ground.name = "MD_GF_NorthWall"
+        north_wall_ground.scale = (dining_span / 2, EXTERIOR_WALL_THICKNESS / 2, GROUND_FLOOR_HEIGHT / 2)
+        bpy.ops.object.transform_apply(scale=True)
+        north_wall_ground.data.materials.append(potius_mat)
+        north_wall_ground.data.materials.append(interior_wall_mat)
+        north_wall_ground.data.polygons[3].material_index = 1
+
+        # Flush east/guest-bedroom segment.
+        guest_north_wall_y = oy + WIDTH / 2 - EXTERIOR_WALL_THICKNESS / 2 + 0.01
+        guest_center_x = split_x + guest_span / 2
+        bpy.ops.mesh.primitive_cube_add(location=(guest_center_x, guest_north_wall_y, oz + GROUND_FLOOR_HEIGHT / 2))
+        north_wall_ground_guest = bpy.context.active_object
+        north_wall_ground_guest.name = "MD_GF_NorthWall_GuestBedroom"
+        north_wall_ground_guest.scale = (guest_span / 2, EXTERIOR_WALL_THICKNESS / 2, GROUND_FLOOR_HEIGHT / 2)
+        bpy.ops.object.transform_apply(scale=True)
+        north_wall_ground_guest.data.materials.append(potius_mat)
+        north_wall_ground_guest.data.materials.append(interior_wall_mat)
+        north_wall_ground_guest.data.polygons[3].material_index = 1
+
+        # Return wall closes the step between recessed and flush north wall runs.
+        return_wall_y = oy + WIDTH / 2 - NORTH_RECESS / 2 + 0.01
+        bpy.ops.mesh.primitive_cube_add(location=(split_x, return_wall_y, oz + GROUND_FLOOR_HEIGHT / 2))
+        north_wall_recess_return = bpy.context.active_object
+        north_wall_recess_return.name = "MD_GF_NorthWall_RecessReturn"
+        north_wall_recess_return.scale = (EXTERIOR_WALL_THICKNESS / 2, NORTH_RECESS / 2, GROUND_FLOOR_HEIGHT / 2)
+        bpy.ops.object.transform_apply(scale=True)
+        north_wall_recess_return.data.materials.append(potius_mat)
+        north_wall_recess_return.data.materials.append(interior_wall_mat)
+
+        north_cladding_include_east = False
+    else:
+        bpy.ops.mesh.primitive_cube_add(location=(ox, north_wall_y, oz + GROUND_FLOOR_HEIGHT / 2))
+        north_wall_ground = bpy.context.active_object
+        north_wall_ground.name = "MD_GF_NorthWall"
+        north_wall_ground.scale = (LENGTH / 2, EXTERIOR_WALL_THICKNESS / 2, GROUND_FLOOR_HEIGHT / 2)
+        bpy.ops.object.transform_apply(scale=True)
+        north_wall_ground.data.materials.append(potius_mat)
+        north_wall_ground.data.materials.append(interior_wall_mat)
+        north_wall_ground.data.polygons[3].material_index = 1
 
     south_wall_y = oy - WIDTH / 2 + EXTERIOR_WALL_THICKNESS / 2
     bpy.ops.mesh.primitive_cube_add(location=(ox, south_wall_y, oz + GROUND_FLOOR_HEIGHT / 2))
@@ -104,6 +167,8 @@ def _create_exterior_walls(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLO
         GROUND_FLOOR_HEIGHT,
         EXTERIOR_WALL_THICKNESS,
         potius_mat,
+        include_east=north_cladding_include_east,
+        include_west=north_cladding_include_west,
     )
 
     bpy.ops.mesh.primitive_cube_add(location=(ox, north_wall_first_y, first_floor_z + north_wall_first_height / 2))

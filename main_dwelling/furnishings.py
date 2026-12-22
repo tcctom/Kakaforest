@@ -452,11 +452,11 @@ def _create_utility_bench_with_washer(ox, oy, oz, WIDTH):
     )
 
 
-def _furnish_main_bathroom(ox, oy, oz, WIDTH, LENGTH, EXTERIOR_WALL_THICKNESS):
+def _furnish_main_bathroom(ox, oy, oz, WIDTH, LENGTH, EXTERIOR_WALL_THICKNESS, ground_floor_north_recess_dining_only=False):
     """Furnish main bathroom with shower components."""
     east_interior_face = ox + LENGTH / 2 - EXTERIOR_WALL_THICKNESS
     south_interior_face = oy - WIDTH / 2 + EXTERIOR_WALL_THICKNESS
-    west_interior_face = east_interior_face - 2
+    west_interior_face = east_interior_face - 1.9
     bathroom_north = south_interior_face + 2.3
 
     white_mat = create_material("BathroomWhite", (0.95, 0.95, 0.95, 1))
@@ -512,7 +512,7 @@ def _furnish_main_bathroom(ox, oy, oz, WIDTH, LENGTH, EXTERIOR_WALL_THICKNESS):
     )
 
 
-def _furnish_master_ensuite(ox, oy, oz, WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS):
+def _furnish_master_ensuite(ox, oy, oz, WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, ground_floor_north_recess_dining_only=False):
     """Furnish master bedroom ensuite with shower, toilet, and vanity."""
     first_floor_z = oz + GROUND_FLOOR_HEIGHT
     FIRST_FLOOR_SLAB_THICKNESS = 0.2
@@ -640,7 +640,7 @@ def _furnish_master_ensuite(ox, oy, oz, WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTE
         rotation_z_degrees=0,
     )
 
-def _furnish_guest_bedroom(ox, oy, oz, WIDTH, LENGTH, EXTERIOR_WALL_THICKNESS, NORTH_RECESS):
+def _furnish_guest_bedroom(ox, oy, oz, WIDTH, LENGTH, EXTERIOR_WALL_THICKNESS, NORTH_RECESS, ground_floor_north_recess_dining_only=False):
     """Furnish guest bedroom with bed and ....
     bedroom is in north east corner on the ground floor, with main bathroom to the south of it. 
     The bed is placed against the east wall, with the headboard against the wall and the foot of the bed facing west. 
@@ -658,15 +658,20 @@ def _furnish_guest_bedroom(ox, oy, oz, WIDTH, LENGTH, EXTERIOR_WALL_THICKNESS, N
     BED_HEIGHT = 0.6
     FLOOR_TOP = oz + FLOOR_SLAB_THICKNESS
 
+
     bed_mat = create_material("BedFabric", (0.95, 0.95, 0.9, 1))
 
     guest_bed_x = east_interior_face - BED_LENGTH / 2 
-    guest_bed_y = north_interior_face - BED_WIDTH / 2 - 0.9
+    guest_bed_y = north_interior_face - BED_WIDTH / 2 - 0.3
     guest_bed_z = FLOOR_TOP + BED_HEIGHT / 2
+
+    if ground_floor_north_recess_dining_only:
+        BED_WIDTH = 1.8
+        guest_bed_y = oy +1.0
 
     bpy.ops.mesh.primitive_cube_add(location=(guest_bed_x, guest_bed_y, guest_bed_z))
     guest_bed = bpy.context.active_object
-    guest_bed.name = "MD_GuestBedroom_QueenBed"
+    guest_bed.name = "MD_GuestBedroom_KingBed"
     guest_bed.scale = (BED_LENGTH / 2, BED_WIDTH / 2, BED_HEIGHT / 2)
     bpy.ops.object.transform_apply(scale=True)
     guest_bed.data.materials.append(bed_mat)

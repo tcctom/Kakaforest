@@ -1,5 +1,6 @@
 ﻿import bpy  # type: ignore
 
+from main_dwelling import config as dwelling_config
 from main_dwelling.build_context import get_main_dwelling_dimensions
 from main_dwelling.build_pipeline import run_main_dwelling_build_pipeline
 from main_dwelling.deck import build_north_deck
@@ -52,6 +53,8 @@ def build_main_dwelling_simple_porch(origin=(0, 0, 0), show_roof=True, roof_styl
     ) = get_main_dwelling_dimensions()
 
     runtime_context = get_main_dwelling_runtime_context()
+    ground_floor_north_recess_dining_only = dwelling_config.GROUND_FLOOR_NORTH_RECESS_DINING_ONLY
+    ground_floor_north_guest_bedroom_width = dwelling_config.GROUND_FLOOR_NORTH_GUEST_BEDROOM_WIDTH
     
     # Materials
     potius_mat = create_textured_material(
@@ -61,7 +64,22 @@ def build_main_dwelling_simple_porch(origin=(0, 0, 0), show_roof=True, roof_styl
     floor_mat = get_floor_wood_material()
     
     # === CREATE SHARED COMPONENTS ===
-    _create_exterior_walls(ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, FIRST_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, NORTH_RECESS, potius_mat, option=option)
+    _create_exterior_walls(
+        ox,
+        oy,
+        oz,
+        WIDTH,
+        ENCLOSED_WIDTH,
+        LENGTH,
+        GROUND_FLOOR_HEIGHT,
+        FIRST_FLOOR_HEIGHT,
+        EXTERIOR_WALL_THICKNESS,
+        NORTH_RECESS,
+        potius_mat,
+        option=option,
+        ground_floor_north_recess_dining_only=ground_floor_north_recess_dining_only,
+        ground_floor_north_guest_bedroom_width=ground_floor_north_guest_bedroom_width,
+    )
     if option == 1:
         _create_floors(ox, oy, oz, WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, floor_mat)
         _create_180_degree_staircase_southwest( ox, oy, oz, WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, EXTERIOR_WALL_THICKNESS, floor_mat, )
@@ -117,6 +135,9 @@ def build_main_dwelling_simple_porch(origin=(0, 0, 0), show_roof=True, roof_styl
     
     run_main_dwelling_build_pipeline( ox, oy, oz, WIDTH, ENCLOSED_WIDTH, LENGTH, GROUND_FLOOR_HEIGHT, FIRST_FLOOR_HEIGHT,
         TOTAL_HEIGHT, EXTERIOR_WALL_THICKNESS, INTERIOR_WALL_THICKNESS, NORTH_RECESS, ROOF_PITCH, ROOF_OVERHANG,
-        show_roof, roof_style, potius_mat, option=option, )   
+        show_roof, roof_style, potius_mat, option=option,
+        ground_floor_north_recess_dining_only=ground_floor_north_recess_dining_only,
+        ground_floor_north_guest_bedroom_width=ground_floor_north_guest_bedroom_width,
+    )   
     
     print(f"Main Dwelling with simple open porch built at origin {origin}") 

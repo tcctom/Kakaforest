@@ -587,10 +587,15 @@ ground_module.gravel_plane(ground_module.grid_points((5.0, 2.8, 0.2), (-4.8, -4.
 ground_module.gravel_plane(ground_module.grid_points((4.6, -4.2, 0.15), (-1.55, -6.56, 0.15)),thickness=0.35)
 main_dwelling_module.build_main_dwelling_simple_porch(origin=(0, -1, 0.2), show_roof=True, roof_style="gable_150mm", option=option)
 
-# 1a. Build North Deck - extends 3m north from ground floor
-main_dwelling_module.build_north_deck(origin=(0, 1.65, 0.17), add_boundary_joist = True) #ground level deck
+if option == 5:
+    # 1a. Build North Deck - extends 3m north from ground floor
+    main_dwelling_module.build_north_deck(origin=(0, 1.65, 0.17),building_width=6.0, add_boundary_joist = True) #ground level deck
+
 
 if option != 5:
+    # 1a. Build North Deck - extends 3m north from ground floor
+    main_dwelling_module.build_north_deck(origin=(0, 1.65, 0.17), add_boundary_joist = True) #ground level deck
+    # Upper level deck
     main_dwelling_module.build_north_deck(origin=(0, 1.65, 2.8), DECK_EXTENSION=1.0, PILE_SIZE=0.0, BEARER_SIZE = (0.0, 0.0), add_boundary_joist = True)  # upper level deck
 
 # 1b. Build boulder row along south edge of clearing
